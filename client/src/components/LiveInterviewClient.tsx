@@ -12,6 +12,7 @@ import {
   evaluateInterview,
   saveInterview,
   type EvaluationReport,
+  type InterviewMode,
 } from "@/lib/interviewApi";
 import {
   formatTranscriptForClipboard,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/captions";
 import EvaluationReportCard from "@/components/EvaluationReportCard";
 import InterviewHistoryPanel from "@/components/InterviewHistoryPanel";
+import ResumeUploadPanel from "@/components/ResumeUploadPanel";
 
 type SessionStatus =
   | "Idle"
@@ -228,9 +230,14 @@ function readMicTrackInfo(stream: MediaStream | null): MicDiagnostics | null {
 }
 
 export default function LiveInterviewClient() {
+  const [mode, setMode] = useState<InterviewMode>("TOPIC");
   const [role, setRole] = useState("Software Engineering Intern");
   const [topic, setTopic] = useState<string>(TOPIC_OPTIONS[0]);
+  const [resumeFocusArea, setResumeFocusArea] = useState<string>("");
   const [style, setStyle] = useState<string>(STYLE_OPTIONS[0]);
+  const [resumeFileName, setResumeFileName] = useState<string | null>(null);
+  const [resumeText, setResumeText] = useState("");
+  const [saveResumeText, setSaveResumeText] = useState(true);
 
   const [status, setStatus] = useState<SessionStatus>("Idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -319,11 +326,21 @@ export default function LiveInterviewClient() {
     setSaveError(null);
 
     try {
+      const effectiveTopic =
+        mode === "RESUME"
+          ? resumeFocusArea.trim() || "General Software Engineering"
+          : topic;
       const saved = await saveInterview({
+        mode,
         role: role.trim() || "Software Engineering Intern",
-        topic,
+        topic: effectiveTopic,
         style,
         model: activeModelRef.current || "gemini-live-1",
+        resumeFileName: mode === "RESUME" ? resumeFileName : null,
+        resumeText:
+          mode === "RESUME" && saveResumeText && resumeText.trim().length > 0
+            ? resumeText.trim()
+            : null,
         durationSeconds: elapsedSecondsRef.current,
         endedAt: new Date().toISOString(),
         turns: mergedTurns.map((turn) => ({
@@ -342,7 +359,7 @@ export default function LiveInterviewClient() {
         err instanceof Error ? err.message : "Failed to save interview session."
       );
     }
-  }, [role, topic, style]);
+  }, [mode, role, topic, resumeFocusArea, style, resumeFileName, resumeText, saveResumeText]);
 
   const refreshAudioDevices = useCallback(async () => {
     try {
@@ -1110,10 +1127,22 @@ export default function LiveInterviewClient() {
     setStatus("Connecting");
 
     try {
+      const trimmedResume = resumeText.trim();
+      const effectiveTopic =
+        mode === "RESUME"
+          ? resumeFocusArea.trim() || "General Software Engineering"
+          : topic;
       const sessionCreds = await createInterviewSession({
+        mode,
         role: role.trim() || "Software Engineering Intern",
-        topic,
+        topic: effectiveTopic,
         style,
+        ...(mode === "RESUME"
+          ? {
+              resumeFileName: resumeFileName || undefined,
+              resumeText: trimmedResume,
+            }
+          : {}),
       });
 
       if (cancelledBeforeConnectRef.current) {
@@ -1319,7 +1348,9 @@ export default function LiveInterviewClient() {
     status === "Live" ||
     status === "Ending";
 
-  const canStart = status === "Idle" || status === "Ended" || status === "Error";
+  const resumeReady = mode === "TOPIC" || resumeText.trim().length >= 100;
+  const canStart =
+    (status === "Idle" || status === "Ended" || status === "Error") && resumeReady;
   const canEnd =
     status === "Requesting Mic" ||
     status === "Connecting" ||
@@ -1348,6 +1379,19 @@ export default function LiveInterviewClient() {
           </div>
 
           <div className="flex items-center gap-3">
+            {(status === "Live" || status === "Ended") && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                  mode === "RESUME"
+                    ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                    : "border-zinc-700 bg-zinc-800/80 text-zinc-300"
+                }`}
+              >
+                {mode === "RESUME"
+                  ? `Resume${resumeFileName ? `: ${resumeFileName}` : ""}`
+                  : "Topic"}
+              </span>
+            )}
             <span
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${getStatusBadgeClasses(
                 status
@@ -1427,13 +1471,48 @@ export default function LiveInterviewClient() {
           aria-labelledby="session-setup-heading"
           className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5"
         >
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h2
-              id="session-setup-heading"
-              className="text-sm font-semibold uppercase tracking-wider text-zinc-300"
-            >
-              Interview Setup
-            </h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2
+                id="session-setup-heading"
+                className="text-sm font-semibold uppercase tracking-wider text-zinc-300"
+              >
+                Interview Setup
+              </h2>
+
+              <div
+                role="group"
+                aria-label="Interview mode"
+                className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5"
+              >
+                <button
+                  type="button"
+                  disabled={isBusyOrActive}
+                  aria-pressed={mode === "TOPIC"}
+                  onClick={() => setMode("TOPIC")}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                    mode === "TOPIC"
+                      ? "bg-zinc-800 text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  Topic-Based
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusyOrActive}
+                  aria-pressed={mode === "RESUME"}
+                  onClick={() => setMode("RESUME")}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                    mode === "RESUME"
+                      ? "bg-sky-500/20 text-sky-200"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  Resume-Based
+                </button>
+              </div>
+            </div>
             {activeModel && (
               <span className="font-mono text-xs text-zinc-400">
                 Model: {activeModel}
@@ -1463,24 +1542,49 @@ export default function LiveInterviewClient() {
 
             <div className="flex flex-col gap-1.5">
               <label
-                htmlFor="topic-select"
+                htmlFor={mode === "RESUME" ? "resume-focus-input" : "topic-select"}
                 className="text-sm font-medium text-zinc-300"
               >
-                Topic
+                {mode === "RESUME" ? "Focus Area (optional)" : "Topic"}
               </label>
-              <select
-                id="topic-select"
-                value={topic}
-                disabled={isBusyOrActive}
-                onChange={(e) => setTopic(e.target.value)}
-                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {TOPIC_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+              {mode === "RESUME" ? (
+                <div className="relative flex items-center">
+                  <input
+                    id="resume-focus-input"
+                    type="text"
+                    value={resumeFocusArea}
+                    disabled={isBusyOrActive}
+                    maxLength={120}
+                    onChange={(e) => setResumeFocusArea(e.target.value)}
+                    placeholder="e.g., CodeMentor AI & System Design (optional)"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 pr-12 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+                  {resumeFocusArea.length > 0 && !isBusyOrActive && (
+                    <button
+                      type="button"
+                      onClick={() => setResumeFocusArea("")}
+                      aria-label="Clear focus area"
+                      className="absolute right-2 rounded px-1.5 py-0.5 text-xs font-medium text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <select
+                  id="topic-select"
+                  value={topic}
+                  disabled={isBusyOrActive}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {TOPIC_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -1505,6 +1609,52 @@ export default function LiveInterviewClient() {
               </select>
             </div>
           </div>
+
+          {mode === "RESUME" && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-medium text-zinc-500">
+                Presets:
+              </span>
+              {TOPIC_OPTIONS.map((option) => {
+                const isSelected = resumeFocusArea.trim() === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    disabled={isBusyOrActive}
+                    onClick={() => setResumeFocusArea(option)}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      isSelected
+                        ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
+                        : "border-zinc-700/80 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {mode === "RESUME" && (
+            <ResumeUploadPanel
+              resumeFileName={resumeFileName}
+              resumeText={resumeText}
+              saveResumeText={saveResumeText}
+              disabled={isBusyOrActive}
+              onResumeChange={(fileName, text) => {
+                setResumeFileName(fileName);
+                setResumeText(text);
+              }}
+              onSaveResumeTextChange={setSaveResumeText}
+            />
+          )}
+
+          {mode === "RESUME" && !resumeReady && !isBusyOrActive && (
+            <p className="mt-3 text-xs text-amber-300">
+              Upload a resume PDF or paste at least 100 characters of resume text to start a Resume-Based interview.
+            </p>
+          )}
 
           {/* Primary Call Controls */}
           <div className="mt-5 flex flex-wrap items-center gap-3">

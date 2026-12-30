@@ -1,37 +1,71 @@
+import path from "node:path";
 import cors from "cors";
 import express from "express";
+import multer from "multer";
 import { z } from "zod";
 import { config } from "./config.js";
 import { DatabaseNotConfiguredError, getPrisma } from "./db.js";
 import { evaluateInterviewWithGroq, EvaluatorError } from "./evaluator.js";
 import {
   createAudioLiveSession,
-  type CreateSessionInput,
   UpstreamSessionError,
 } from "./liveSession.js";
+import {
+  MAX_RESUME_FILENAME_CHARS,
+  MAX_RESUME_TEXT_CHARS,
+  parseResumePdfBuffer,
+  ResumeParseError,
+  sanitizeFileName,
+} from "./resumeParser.js";
 
 const MAX_FIELD_LENGTH = 120;
+const MAX_RESUME_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 app.use(cors({ origin: config.clientOrigin }));
 
-function parseOptionalString(value: unknown, fieldName: string): string | undefined {
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value !== "string") {
-    throw new Error(`Field "${fieldName}" must be a string.`);
-  }
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-  if (trimmed.length > MAX_FIELD_LENGTH) {
-    throw new Error(`Field "${fieldName}" must be at most ${MAX_FIELD_LENGTH} characters.`);
-  }
-  return trimmed;
-}
+const resumeUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    files: 1,
+    fileSize: MAX_RESUME_FILE_BYTES,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    const mimeOk =
+      file.mimetype === "application/pdf" ||
+      file.mimetype === "application/x-pdf";
+    if (ext !== ".pdf" && !mimeOk) {
+      cb(new ResumeParseError("Only PDF files (.pdf) are allowed.", 400));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+const CreateSessionSchema = z
+  .object({
+    mode: z.enum(["TOPIC", "RESUME"]).optional().default("TOPIC"),
+    topic: z.string().trim().max(MAX_FIELD_LENGTH).optional(),
+    role: z.string().trim().max(MAX_FIELD_LENGTH).optional(),
+    style: z.string().trim().max(MAX_FIELD_LENGTH).optional(),
+    resumeFileName: z.string().trim().max(MAX_RESUME_FILENAME_CHARS).optional(),
+    resumeText: z.string().trim().max(MAX_RESUME_TEXT_CHARS).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.mode === "RESUME") {
+      const len = data.resumeText?.length ?? 0;
+      if (len < 100) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["resumeText"],
+          message:
+            "Resume-based mode requires resume text between 100 and 8,000 characters.",
+        });
+      }
+    }
+  });
 
 const SaveTurnSchema = z.object({
   speaker: z.enum(["USER", "AI", "user", "ai"]).transform((val) =>
@@ -42,10 +76,13 @@ const SaveTurnSchema = z.object({
 });
 
 const SaveInterviewSchema = z.object({
+  mode: z.enum(["TOPIC", "RESUME"]).optional().default("TOPIC"),
   role: z.string().trim().min(1).max(MAX_FIELD_LENGTH),
   topic: z.string().trim().min(1).max(MAX_FIELD_LENGTH),
   style: z.string().trim().min(1).max(MAX_FIELD_LENGTH),
   model: z.string().trim().min(1).max(MAX_FIELD_LENGTH),
+  resumeFileName: z.string().trim().max(MAX_RESUME_FILENAME_CHARS).optional().nullable(),
+  resumeText: z.string().trim().max(MAX_RESUME_TEXT_CHARS).optional().nullable(),
   durationSeconds: z.number().int().min(0).max(86_400),
   endedAt: z.string().optional().nullable(),
   turns: z.array(SaveTurnSchema).min(1).max(500),
@@ -77,18 +114,61 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+app.post("/api/resume/parse", (req, res) => {
+  resumeUpload.single("file")(req, res, async (uploadErr: unknown) => {
+    if (uploadErr) {
+      if (uploadErr instanceof multer.MulterError) {
+        if (uploadErr.code === "LIMIT_FILE_SIZE") {
+          res.status(413).json({
+            error: "PDF file is too large. Maximum allowed size is 5 MB.",
+          });
+          return;
+        }
+        res.status(400).json({ error: `Upload error: ${uploadErr.message}` });
+        return;
+      }
+      if (uploadErr instanceof ResumeParseError) {
+        res.status(uploadErr.statusCode).json({ error: uploadErr.message });
+        return;
+      }
+      res.status(400).json({ error: "Invalid file upload." });
+      return;
+    }
+
+    const file = req.file;
+    if (!file) {
+      res.status(400).json({ error: "No PDF file provided (expected form field 'file')." });
+      return;
+    }
+
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    if (ext && ext !== ".pdf") {
+      res.status(400).json({ error: "Only PDF files (.pdf) are allowed." });
+      return;
+    }
+
+    try {
+      const parsed = await parseResumePdfBuffer(file.buffer, file.originalname);
+      res.json(parsed);
+    } catch (err) {
+      if (err instanceof ResumeParseError) {
+        res.status(err.statusCode).json({ error: err.message });
+        return;
+      }
+      console.error("[POST /api/resume/parse] Unexpected parse failure.");
+      res.status(400).json({
+        error: "Could not parse this PDF file. Please upload a valid text-based PDF.",
+      });
+    }
+  });
+});
+
 app.post("/api/session", async (req, res) => {
-  let sessionInput: CreateSessionInput;
-  try {
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    sessionInput = {
-      topic: parseOptionalString(body.topic, "topic"),
-      role: parseOptionalString(body.role, "role"),
-      style: parseOptionalString(body.style, "style"),
-    };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Invalid request payload.";
-    res.status(400).json({ error: message });
+  const parsed = CreateSessionSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message || "Invalid request payload.",
+    });
     return;
   }
 
@@ -97,8 +177,21 @@ app.post("/api/session", async (req, res) => {
     return;
   }
 
+  const { mode, topic, role, style, resumeFileName, resumeText } = parsed.data;
+  const resolvedTopic =
+    mode === "RESUME"
+      ? topic || "General Software Engineering"
+      : topic || undefined;
+
   try {
-    const session = await createAudioLiveSession(config.geminiLiveModel, sessionInput);
+    const session = await createAudioLiveSession(config.geminiLiveModel, {
+      mode,
+      topic: resolvedTopic,
+      role: role || undefined,
+      style: style || undefined,
+      resumeFileName: mode === "RESUME" && resumeFileName ? sanitizeFileName(resumeFileName) : undefined,
+      resumeText: mode === "RESUME" ? resumeText : undefined,
+    });
     res.status(201).json(session);
   } catch (err) {
     const statusCode = err instanceof UpstreamSessionError ? err.statusCode : 502;
@@ -121,14 +214,34 @@ app.post("/api/interviews", async (req, res) => {
 
   try {
     const prisma = getPrisma();
-    const { role, topic, style, model, durationSeconds, endedAt, turns } = parsed.data;
+    const {
+      mode,
+      role,
+      topic,
+      style,
+      model,
+      resumeFileName,
+      resumeText,
+      durationSeconds,
+      endedAt,
+      turns,
+    } = parsed.data;
 
     const saved = await prisma.interviewSession.create({
       data: {
+        mode,
         role,
         topic,
         style,
         model,
+        resumeFileName:
+          mode === "RESUME" && resumeFileName
+            ? sanitizeFileName(resumeFileName)
+            : null,
+        resumeText:
+          mode === "RESUME" && resumeText && resumeText.length > 0
+            ? resumeText
+            : null,
         durationSeconds,
         endedAt: endedAt ? parseSafeDate(endedAt) : new Date(),
         turns: {
@@ -166,10 +279,12 @@ app.get("/api/interviews", async (_req, res) => {
       take: 25,
       select: {
         id: true,
+        mode: true,
         role: true,
         topic: true,
         style: true,
         model: true,
+        resumeFileName: true,
         durationSeconds: true,
         createdAt: true,
         endedAt: true,
@@ -186,10 +301,12 @@ app.get("/api/interviews", async (_req, res) => {
     res.json(
       sessions.map((s) => ({
         id: s.id,
+        mode: s.mode,
         role: s.role,
         topic: s.topic,
         style: s.style,
         model: s.model,
+        resumeFileName: s.resumeFileName,
         durationSeconds: s.durationSeconds,
         createdAt: s.createdAt,
         endedAt: s.endedAt,
@@ -284,10 +401,12 @@ app.post("/api/interviews/:id/evaluate", async (req, res) => {
     }
 
     const { report: evalOutput, evaluatorModel } = await evaluateInterviewWithGroq({
+      mode: session.mode === "RESUME" ? "RESUME" : "TOPIC",
       role: session.role,
       topic: session.topic,
       style: session.style,
       durationSeconds: session.durationSeconds,
+      resumeText: session.resumeText,
       turns: session.turns.map((turn) => ({
         speaker: turn.speaker,
         text: turn.text,

@@ -682,10 +682,13 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const InterviewSessionScalarFieldEnum = {
   id: 'id',
+  mode: 'mode',
   role: 'role',
   topic: 'topic',
   style: 'style',
   model: 'model',
+  resumeFileName: 'resumeFileName',
+  resumeText: 'resumeText',
   durationSeconds: 'durationSeconds',
   createdAt: 'createdAt',
   endedAt: 'endedAt'

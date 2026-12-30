@@ -15,10 +15,13 @@ enum Speaker {
 
 model InterviewSession {
   id              String            @id @default(cuid())
+  mode            String            @default("TOPIC")
   role            String
   topic           String
   style           String
   model           String
+  resumeFileName  String?
+  resumeText      String?
   durationSeconds Int
   createdAt       DateTime          @default(now())
   endedAt         DateTime?

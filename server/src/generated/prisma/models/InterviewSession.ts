@@ -36,10 +36,13 @@ export type InterviewSessionSumAggregateOutputType = {
 
 export type InterviewSessionMinAggregateOutputType = {
   id: string | null
+  mode: string | null
   role: string | null
   topic: string | null
   style: string | null
   model: string | null
+  resumeFileName: string | null
+  resumeText: string | null
   durationSeconds: number | null
   createdAt: Date | null
   endedAt: Date | null
@@ -47,10 +50,13 @@ export type InterviewSessionMinAggregateOutputType = {
 
 export type InterviewSessionMaxAggregateOutputType = {
   id: string | null
+  mode: string | null
   role: string | null
   topic: string | null
   style: string | null
   model: string | null
+  resumeFileName: string | null
+  resumeText: string | null
   durationSeconds: number | null
   createdAt: Date | null
   endedAt: Date | null
@@ -58,10 +64,13 @@ export type InterviewSessionMaxAggregateOutputType = {
 
 export type InterviewSessionCountAggregateOutputType = {
   id: number
+  mode: number
   role: number
   topic: number
   style: number
   model: number
+  resumeFileName: number
+  resumeText: number
   durationSeconds: number
   createdAt: number
   endedAt: number
@@ -79,10 +88,13 @@ export type InterviewSessionSumAggregateInputType = {
 
 export type InterviewSessionMinAggregateInputType = {
   id?: true
+  mode?: true
   role?: true
   topic?: true
   style?: true
   model?: true
+  resumeFileName?: true
+  resumeText?: true
   durationSeconds?: true
   createdAt?: true
   endedAt?: true
@@ -90,10 +102,13 @@ export type InterviewSessionMinAggregateInputType = {
 
 export type InterviewSessionMaxAggregateInputType = {
   id?: true
+  mode?: true
   role?: true
   topic?: true
   style?: true
   model?: true
+  resumeFileName?: true
+  resumeText?: true
   durationSeconds?: true
   createdAt?: true
   endedAt?: true
@@ -101,10 +116,13 @@ export type InterviewSessionMaxAggregateInputType = {
 
 export type InterviewSessionCountAggregateInputType = {
   id?: true
+  mode?: true
   role?: true
   topic?: true
   style?: true
   model?: true
+  resumeFileName?: true
+  resumeText?: true
   durationSeconds?: true
   createdAt?: true
   endedAt?: true
@@ -199,10 +217,13 @@ export type InterviewSessionGroupByArgs<ExtArgs extends runtime.Types.Extensions
 
 export type InterviewSessionGroupByOutputType = {
   id: string
+  mode: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName: string | null
+  resumeText: string | null
   durationSeconds: number
   createdAt: Date
   endedAt: Date | null
@@ -233,10 +254,13 @@ export type InterviewSessionWhereInput = {
   OR?: Prisma.InterviewSessionWhereInput[]
   NOT?: Prisma.InterviewSessionWhereInput | Prisma.InterviewSessionWhereInput[]
   id?: Prisma.StringFilter<"InterviewSession"> | string
+  mode?: Prisma.StringFilter<"InterviewSession"> | string
   role?: Prisma.StringFilter<"InterviewSession"> | string
   topic?: Prisma.StringFilter<"InterviewSession"> | string
   style?: Prisma.StringFilter<"InterviewSession"> | string
   model?: Prisma.StringFilter<"InterviewSession"> | string
+  resumeFileName?: Prisma.StringNullableFilter<"InterviewSession"> | string | null
+  resumeText?: Prisma.StringNullableFilter<"InterviewSession"> | string | null
   durationSeconds?: Prisma.IntFilter<"InterviewSession"> | number
   createdAt?: Prisma.DateTimeFilter<"InterviewSession"> | Date | string
   endedAt?: Prisma.DateTimeNullableFilter<"InterviewSession"> | Date | string | null
@@ -246,10 +270,13 @@ export type InterviewSessionWhereInput = {
 
 export type InterviewSessionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   role?: Prisma.SortOrder
   topic?: Prisma.SortOrder
   style?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  resumeFileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumeText?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -262,10 +289,13 @@ export type InterviewSessionWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.InterviewSessionWhereInput | Prisma.InterviewSessionWhereInput[]
   OR?: Prisma.InterviewSessionWhereInput[]
   NOT?: Prisma.InterviewSessionWhereInput | Prisma.InterviewSessionWhereInput[]
+  mode?: Prisma.StringFilter<"InterviewSession"> | string
   role?: Prisma.StringFilter<"InterviewSession"> | string
   topic?: Prisma.StringFilter<"InterviewSession"> | string
   style?: Prisma.StringFilter<"InterviewSession"> | string
   model?: Prisma.StringFilter<"InterviewSession"> | string
+  resumeFileName?: Prisma.StringNullableFilter<"InterviewSession"> | string | null
+  resumeText?: Prisma.StringNullableFilter<"InterviewSession"> | string | null
   durationSeconds?: Prisma.IntFilter<"InterviewSession"> | number
   createdAt?: Prisma.DateTimeFilter<"InterviewSession"> | Date | string
   endedAt?: Prisma.DateTimeNullableFilter<"InterviewSession"> | Date | string | null
@@ -275,10 +305,13 @@ export type InterviewSessionWhereUniqueInput = Prisma.AtLeast<{
 
 export type InterviewSessionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   role?: Prisma.SortOrder
   topic?: Prisma.SortOrder
   style?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  resumeFileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumeText?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -294,10 +327,13 @@ export type InterviewSessionScalarWhereWithAggregatesInput = {
   OR?: Prisma.InterviewSessionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.InterviewSessionScalarWhereWithAggregatesInput | Prisma.InterviewSessionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"InterviewSession"> | string
+  mode?: Prisma.StringWithAggregatesFilter<"InterviewSession"> | string
   role?: Prisma.StringWithAggregatesFilter<"InterviewSession"> | string
   topic?: Prisma.StringWithAggregatesFilter<"InterviewSession"> | string
   style?: Prisma.StringWithAggregatesFilter<"InterviewSession"> | string
   model?: Prisma.StringWithAggregatesFilter<"InterviewSession"> | string
+  resumeFileName?: Prisma.StringNullableWithAggregatesFilter<"InterviewSession"> | string | null
+  resumeText?: Prisma.StringNullableWithAggregatesFilter<"InterviewSession"> | string | null
   durationSeconds?: Prisma.IntWithAggregatesFilter<"InterviewSession"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InterviewSession"> | Date | string
   endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InterviewSession"> | Date | string | null
@@ -305,10 +341,13 @@ export type InterviewSessionScalarWhereWithAggregatesInput = {
 
 export type InterviewSessionCreateInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -318,10 +357,13 @@ export type InterviewSessionCreateInput = {
 
 export type InterviewSessionUncheckedCreateInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -331,10 +373,13 @@ export type InterviewSessionUncheckedCreateInput = {
 
 export type InterviewSessionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -344,10 +389,13 @@ export type InterviewSessionUpdateInput = {
 
 export type InterviewSessionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -357,10 +405,13 @@ export type InterviewSessionUncheckedUpdateInput = {
 
 export type InterviewSessionCreateManyInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -368,10 +419,13 @@ export type InterviewSessionCreateManyInput = {
 
 export type InterviewSessionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -379,10 +433,13 @@ export type InterviewSessionUpdateManyMutationInput = {
 
 export type InterviewSessionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -390,10 +447,13 @@ export type InterviewSessionUncheckedUpdateManyInput = {
 
 export type InterviewSessionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   role?: Prisma.SortOrder
   topic?: Prisma.SortOrder
   style?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  resumeFileName?: Prisma.SortOrder
+  resumeText?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -405,10 +465,13 @@ export type InterviewSessionAvgOrderByAggregateInput = {
 
 export type InterviewSessionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   role?: Prisma.SortOrder
   topic?: Prisma.SortOrder
   style?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  resumeFileName?: Prisma.SortOrder
+  resumeText?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -416,10 +479,13 @@ export type InterviewSessionMaxOrderByAggregateInput = {
 
 export type InterviewSessionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   role?: Prisma.SortOrder
   topic?: Prisma.SortOrder
   style?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  resumeFileName?: Prisma.SortOrder
+  resumeText?: Prisma.SortOrder
   durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
@@ -436,6 +502,10 @@ export type InterviewSessionScalarRelationFilter = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -484,10 +554,13 @@ export type InterviewSessionUpdateOneRequiredWithoutReportNestedInput = {
 
 export type InterviewSessionCreateWithoutTurnsInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -496,10 +569,13 @@ export type InterviewSessionCreateWithoutTurnsInput = {
 
 export type InterviewSessionUncheckedCreateWithoutTurnsInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -524,10 +600,13 @@ export type InterviewSessionUpdateToOneWithWhereWithoutTurnsInput = {
 
 export type InterviewSessionUpdateWithoutTurnsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -536,10 +615,13 @@ export type InterviewSessionUpdateWithoutTurnsInput = {
 
 export type InterviewSessionUncheckedUpdateWithoutTurnsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -548,10 +630,13 @@ export type InterviewSessionUncheckedUpdateWithoutTurnsInput = {
 
 export type InterviewSessionCreateWithoutReportInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -560,10 +645,13 @@ export type InterviewSessionCreateWithoutReportInput = {
 
 export type InterviewSessionUncheckedCreateWithoutReportInput = {
   id?: string
+  mode?: string
   role: string
   topic: string
   style: string
   model: string
+  resumeFileName?: string | null
+  resumeText?: string | null
   durationSeconds: number
   createdAt?: Date | string
   endedAt?: Date | string | null
@@ -588,10 +676,13 @@ export type InterviewSessionUpdateToOneWithWhereWithoutReportInput = {
 
 export type InterviewSessionUpdateWithoutReportInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -600,10 +691,13 @@ export type InterviewSessionUpdateWithoutReportInput = {
 
 export type InterviewSessionUncheckedUpdateWithoutReportInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
   topic?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  resumeFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -643,10 +737,13 @@ export type InterviewSessionCountOutputTypeCountTurnsArgs<ExtArgs extends runtim
 
 export type InterviewSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  mode?: boolean
   role?: boolean
   topic?: boolean
   style?: boolean
   model?: boolean
+  resumeFileName?: boolean
+  resumeText?: boolean
   durationSeconds?: boolean
   createdAt?: boolean
   endedAt?: boolean
@@ -657,10 +754,13 @@ export type InterviewSessionSelect<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type InterviewSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  mode?: boolean
   role?: boolean
   topic?: boolean
   style?: boolean
   model?: boolean
+  resumeFileName?: boolean
+  resumeText?: boolean
   durationSeconds?: boolean
   createdAt?: boolean
   endedAt?: boolean
@@ -668,10 +768,13 @@ export type InterviewSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
 
 export type InterviewSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  mode?: boolean
   role?: boolean
   topic?: boolean
   style?: boolean
   model?: boolean
+  resumeFileName?: boolean
+  resumeText?: boolean
   durationSeconds?: boolean
   createdAt?: boolean
   endedAt?: boolean
@@ -679,16 +782,19 @@ export type InterviewSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
 
 export type InterviewSessionSelectScalar = {
   id?: boolean
+  mode?: boolean
   role?: boolean
   topic?: boolean
   style?: boolean
   model?: boolean
+  resumeFileName?: boolean
+  resumeText?: boolean
   durationSeconds?: boolean
   createdAt?: boolean
   endedAt?: boolean
 }
 
-export type InterviewSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "topic" | "style" | "model" | "durationSeconds" | "createdAt" | "endedAt", ExtArgs["result"]["interviewSession"]>
+export type InterviewSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "mode" | "role" | "topic" | "style" | "model" | "resumeFileName" | "resumeText" | "durationSeconds" | "createdAt" | "endedAt", ExtArgs["result"]["interviewSession"]>
 export type InterviewSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   turns?: boolean | Prisma.InterviewSession$turnsArgs<ExtArgs>
   report?: boolean | Prisma.InterviewSession$reportArgs<ExtArgs>
@@ -705,10 +811,13 @@ export type $InterviewSessionPayload<ExtArgs extends runtime.Types.Extensions.In
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    mode: string
     role: string
     topic: string
     style: string
     model: string
+    resumeFileName: string | null
+    resumeText: string | null
     durationSeconds: number
     createdAt: Date
     endedAt: Date | null
@@ -1138,10 +1247,13 @@ export interface Prisma__InterviewSessionClient<T, Null = never, ExtArgs extends
  */
 export interface InterviewSessionFieldRefs {
   readonly id: Prisma.FieldRef<"InterviewSession", 'String'>
+  readonly mode: Prisma.FieldRef<"InterviewSession", 'String'>
   readonly role: Prisma.FieldRef<"InterviewSession", 'String'>
   readonly topic: Prisma.FieldRef<"InterviewSession", 'String'>
   readonly style: Prisma.FieldRef<"InterviewSession", 'String'>
   readonly model: Prisma.FieldRef<"InterviewSession", 'String'>
+  readonly resumeFileName: Prisma.FieldRef<"InterviewSession", 'String'>
+  readonly resumeText: Prisma.FieldRef<"InterviewSession", 'String'>
   readonly durationSeconds: Prisma.FieldRef<"InterviewSession", 'Int'>
   readonly createdAt: Prisma.FieldRef<"InterviewSession", 'DateTime'>
   readonly endedAt: Prisma.FieldRef<"InterviewSession", 'DateTime'>

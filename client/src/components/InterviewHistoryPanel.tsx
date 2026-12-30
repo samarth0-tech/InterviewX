@@ -195,9 +195,20 @@ export default function InterviewHistoryPanel({
                     className="flex w-full flex-col gap-1.5 px-4 py-3 text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-semibold text-zinc-100">
-                        {session.role}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-semibold text-zinc-100">
+                          {session.role}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+                            session.mode === "RESUME"
+                              ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                              : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                          }`}
+                        >
+                          {session.mode === "RESUME" ? "Resume" : "Topic"}
+                        </span>
+                      </div>
                       {session.overallScore !== null ? (
                         <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
                           {session.overallScore}
@@ -249,13 +260,34 @@ export default function InterviewHistoryPanel({
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-semibold text-white">
-                        {selectedDetail.role}
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-semibold text-white">
+                          {selectedDetail.role}
+                        </h3>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
+                            selectedDetail.mode === "RESUME"
+                              ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
+                              : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                          }`}
+                        >
+                          {selectedDetail.mode === "RESUME" ? "Resume" : "Topic"}
+                        </span>
+                      </div>
                       <p className="text-xs text-zinc-400">
                         {selectedDetail.topic} · {selectedDetail.style} ·{" "}
                         {formatDuration(selectedDetail.durationSeconds)} ·{" "}
                         <span className="font-mono">{selectedDetail.model}</span>
+                        {selectedDetail.mode === "RESUME" &&
+                          selectedDetail.resumeFileName && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <span className="font-mono text-sky-300">
+                                {selectedDetail.resumeFileName}
+                              </span>
+                            </>
+                          )}
                       </p>
                     </div>
 

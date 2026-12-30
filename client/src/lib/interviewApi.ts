@@ -1,7 +1,12 @@
+export type InterviewMode = "TOPIC" | "RESUME";
+
 export interface CreateInterviewSessionRequest {
+  mode?: InterviewMode;
   topic?: string;
   role?: string;
   style?: string;
+  resumeFileName?: string;
+  resumeText?: string;
 }
 
 export interface CreateInterviewSessionResponse {
@@ -9,6 +14,14 @@ export interface CreateInterviewSessionResponse {
   authToken: string;
   model: string;
   expiresAt: string | null;
+}
+
+export interface ParsedResumeResponse {
+  fileName: string;
+  text: string;
+  charCount: number;
+  truncated: boolean;
+  warnings: string[];
 }
 
 export interface SavedTurn {
@@ -43,10 +56,13 @@ export interface EvaluationReport {
 }
 
 export interface SaveInterviewRequest {
+  mode?: InterviewMode;
   role: string;
   topic: string;
   style: string;
   model: string;
+  resumeFileName?: string | null;
+  resumeText?: string | null;
   durationSeconds: number;
   endedAt?: string;
   turns: Array<{
@@ -58,10 +74,13 @@ export interface SaveInterviewRequest {
 
 export interface SavedInterviewDetail {
   id: string;
+  mode: InterviewMode;
   role: string;
   topic: string;
   style: string;
   model: string;
+  resumeFileName: string | null;
+  resumeText: string | null;
   durationSeconds: number;
   createdAt: string;
   endedAt: string | null;
@@ -71,10 +90,12 @@ export interface SavedInterviewDetail {
 
 export interface SavedInterviewSummary {
   id: string;
+  mode: InterviewMode;
   role: string;
   topic: string;
   style: string;
   model: string;
+  resumeFileName: string | null;
   durationSeconds: number;
   createdAt: string;
   endedAt: string | null;
@@ -98,12 +119,15 @@ async function requestJson<T>(
   const baseUrl = getApiBaseUrl();
   const endpoint = `${baseUrl}${path}`;
 
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
+
   let response: Response;
   try {
     response = await fetch(endpoint, {
       ...options,
       headers: {
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(!isFormData && options.body ? { "Content-Type": "application/json" } : {}),
         ...(options.headers ?? {}),
       },
     });
@@ -135,6 +159,20 @@ async function requestJson<T>(
   }
 
   return data as T;
+}
+
+export async function parseResumePdf(file: File): Promise<ParsedResumeResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return requestJson<ParsedResumeResponse>(
+    "/api/resume/parse",
+    {
+      method: "POST",
+      body: formData,
+    },
+    "Failed to parse PDF resume"
+  );
 }
 
 export async function createInterviewSession(
