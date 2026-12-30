@@ -1,0 +1,56 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Speaker {
+  USER
+  AI
+}
+
+model InterviewSession {
+  id              String            @id @default(cuid())
+  role            String
+  topic           String
+  style           String
+  model           String
+  durationSeconds Int
+  createdAt       DateTime          @default(now())
+  endedAt         DateTime?
+  turns           TranscriptTurn[]
+  report          EvaluationReport?
+}
+
+model TranscriptTurn {
+  id         String           @id @default(cuid())
+  sessionId  String
+  session    InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker    Speaker
+  text       String
+  orderIndex Int
+  timestamp  DateTime
+
+  @@index([sessionId, orderIndex])
+}
+
+model EvaluationReport {
+  id                 String           @id @default(cuid())
+  sessionId          String           @unique
+  session            InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  overallScore       Int
+  communicationScore Int
+  technicalScore     Int
+  structureScore     Int
+  summary            String
+  strengths          String[]
+  weaknesses         String[]
+  answerReviews      Json
+  nextSteps          String[]
+  evaluatorModel     String
+  createdAt          DateTime         @default(now())
+}
