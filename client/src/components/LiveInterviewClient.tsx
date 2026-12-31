@@ -23,6 +23,7 @@ import {
 import EvaluationReportCard from "@/components/EvaluationReportCard";
 import InterviewHistoryPanel from "@/components/InterviewHistoryPanel";
 import ResumeUploadPanel from "@/components/ResumeUploadPanel";
+import CameraPreviewPanel from "@/components/CameraPreviewPanel";
 
 type SessionStatus =
   | "Idle"
@@ -258,6 +259,7 @@ export default function LiveInterviewClient() {
   const [evalError, setEvalError] = useState<string | null>(null);
   const [evaluationReport, setEvaluationReport] = useState<EvaluationReport | null>(null);
   const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0);
+  const [cameraStopSignal, setCameraStopSignal] = useState(0);
 
   // Audio Diagnostics state
   const [isTestingMic, setIsTestingMic] = useState(false);
@@ -627,9 +629,12 @@ export default function LiveInterviewClient() {
         }
         setStatus(nextStatus);
 
-        if (nextStatus === "Ended" && sessionStartedRef.current) {
-          sessionStartedRef.current = false;
-          void persistCompletedSession();
+        if (nextStatus === "Ended") {
+          setCameraStopSignal((prev) => prev + 1);
+          if (sessionStartedRef.current) {
+            sessionStartedRef.current = false;
+            void persistCompletedSession();
+          }
         }
       };
 
@@ -1987,11 +1992,16 @@ export default function LiveInterviewClient() {
           </div>
         )}
 
-        {/* Live Captions / Transcript Panel */}
-        <section
-          aria-labelledby="transcript-heading"
-          className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/60"
-        >
+        {/* Camera Preview (Local Only) & Live Captions / Transcript Panel */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <CameraPreviewPanel stopSignal={cameraStopSignal} />
+          </div>
+
+          <section
+            aria-labelledby="transcript-heading"
+            className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/60 lg:col-span-8"
+          >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 px-5 py-3.5">
             <div>
               <h2
@@ -2076,6 +2086,7 @@ export default function LiveInterviewClient() {
             )}
           </div>
         </section>
+        </div>
 
         {/* Post-Interview Save & Evaluation Bar */}
         {status === "Ended" && displayTurns.length > 0 && (
