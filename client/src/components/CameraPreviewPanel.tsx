@@ -9,6 +9,7 @@ interface CameraDeviceOption {
 
 interface CameraPreviewPanelProps {
   stopSignal: number;
+  onActiveChange?: (isActive: boolean) => void;
 }
 
 function getCameraErrorMessage(err: unknown): {
@@ -85,6 +86,7 @@ async function fetchVideoDevices(): Promise<CameraDeviceOption[] | null> {
 
 export default function CameraPreviewPanel({
   stopSignal,
+  onActiveChange,
 }: CameraPreviewPanelProps) {
   const [devices, setDevices] = useState<CameraDeviceOption[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
@@ -102,6 +104,18 @@ export default function CameraPreviewPanel({
   const mountedRef = useRef(true);
   const stoppingRef = useRef(false);
   const prevStopSignalRef = useRef(stopSignal);
+  const onActiveChangeRef = useRef(onActiveChange);
+  const lastEmittedActiveRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    onActiveChangeRef.current = onActiveChange;
+  }, [onActiveChange]);
+
+  const emitActiveChange = useCallback((isActive: boolean) => {
+    if (lastEmittedActiveRef.current === isActive) return;
+    lastEmittedActiveRef.current = isActive;
+    onActiveChangeRef.current?.(isActive);
+  }, []);
 
   // Sync <video>.srcObject whenever activeStream changes
   useEffect(() => {
@@ -134,7 +148,8 @@ export default function CameraPreviewPanel({
     setActiveStream(null);
     setIsCameraOn(false);
     setIsStarting(false);
-  }, [stopCameraHardware]);
+    emitActiveChange(false);
+  }, [emitActiveChange, stopCameraHardware]);
 
   const refreshDevices = useCallback(async () => {
     try {
@@ -192,8 +207,9 @@ export default function CameraPreviewPanel({
     return () => {
       mountedRef.current = false;
       stopCameraHardware();
+      emitActiveChange(false);
     };
-  }, [stopCameraHardware]);
+  }, [emitActiveChange, stopCameraHardware]);
 
   // Stop camera automatically when an interview ends (stopSignal increments)
   useEffect(() => {
@@ -204,6 +220,7 @@ export default function CameraPreviewPanel({
 
     // Immediately release hardware tracks synchronously
     stopCameraHardware();
+    emitActiveChange(false);
 
     // Update React state asynchronously to avoid cascading-render lint rule
     queueMicrotask(() => {
@@ -212,7 +229,7 @@ export default function CameraPreviewPanel({
       setIsCameraOn(false);
       setIsStarting(false);
     });
-  }, [stopSignal, stopCameraHardware]);
+  }, [emitActiveChange, stopSignal, stopCameraHardware]);
 
   const startCamera = useCallback(
     async (deviceIdOverride?: string) => {
@@ -270,12 +287,16 @@ export default function CameraPreviewPanel({
         setError(message);
         setIsStarting(false);
         setIsCameraOn(false);
+        emitActiveChange(false);
         return;
       }
 
       // Guard against race condition: user turned off camera, session ended, or unmounted
       if (currentRequestId !== requestIdRef.current || !mountedRef.current) {
         stopStreamTracks(stream);
+        if (!streamRef.current) {
+          emitActiveChange(false);
+        }
         return;
       }
 
@@ -289,6 +310,7 @@ export default function CameraPreviewPanel({
           if (videoRef.current) {
             videoRef.current.srcObject = null;
           }
+          emitActiveChange(false);
           if (mountedRef.current) {
             setActiveStream(null);
             setIsCameraOn(false);
@@ -302,9 +324,10 @@ export default function CameraPreviewPanel({
       setActiveStream(stream);
       setIsCameraOn(true);
       setIsStarting(false);
+      emitActiveChange(true);
       void refreshDevices();
     },
-    [refreshDevices, selectedDeviceId, stopCameraHardware]
+    [emitActiveChange, refreshDevices, selectedDeviceId, stopCameraHardware]
   );
 
   const handleToggleCamera = () => {
